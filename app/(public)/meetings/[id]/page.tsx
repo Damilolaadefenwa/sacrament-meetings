@@ -2,7 +2,29 @@ import { getMeetingById } from '@/lib/meetings-db';
 import MeetingDetail from '@/components/MeetingDetails';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 
+//A dynamic Metadata for each page item.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const meeting = await getMeetingById(Number(id));
+
+  if (!meeting) {
+    return {
+      title: 'Meeting Not Found',
+      description: 'The requested sacrament meeting could not be found.',
+    };
+  }
+
+  return {
+    title: `Sacrament Meeting — ${meeting.date}`,
+    description: `${meeting.meetingType.toUpperCase()} sacrament meeting conducted by ${meeting.conducting} on ${meeting.date}.`,
+  };
+}
 
 //This dynamic route pulls the ID from the URL and displays the full MeetingDetail UI component.
 //If the ID doesn't exist, it triggers Next.js's built-in 404 page.

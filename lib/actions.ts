@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { addMeeting, updateMeeting, deleteMeeting } from './meetings-db';
 import type { SacramentMeeting } from './types';
+import { auth, signIn } from '@/auth';
+import { AuthError } from 'next-auth';
 
 //Function to Validate with Zod the Form data before touching the Db
 const MeetingFormSchema = z.object({
@@ -135,7 +137,6 @@ function buildMeetingPayload(
   };
 }
 
-
 //A helper function that step-in before buildingMeetingPayload
 // run when user makes mistake on just one field. ExtractRawValues 
 // grabs what the user typed right away so we can pass it back
@@ -161,11 +162,46 @@ function extractRawValues(formData: FormData): Record<string, string> {
   };
 }
 
+//Wk05: Adding Auth.js and session
+//1. Helper function to check sign-in function
+async function requireLeaderSession() {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error('Unauthorized. Please sign in as a bishopric leader.');
+  }
+  return session;
+}
+//2. Added the authenticate Server Action for the SignIn form:
+export async function authenticate(
+  _prevState: string | undefined,
+  formData: FormData
+) {
+  try {
+    await signIn('credentials', {
+      email: formData.get('email'),
+      password: formData.get('password'),
+      redirectTo: '/meetings',
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case 'CredentialsSignin':
+          return 'Invalid bishopric email or password.';
+        default:
+          return 'Something went wrong while signing in.';
+      }
+    }
+    throw error;
+  }
+}
+
 // 1. CREATE a new sacrament meeting
 export async function createMeeting(
   _prevState: MeetingFormState,
   formData: FormData
 ): Promise<MeetingFormState> {
+  await requireLeaderSession();
+  
   const rawValues = extractRawValues(formData);
 
   const validated = MeetingFormSchema.safeParse({
@@ -206,6 +242,8 @@ export async function updateMeetingAction(
   _prevState: MeetingFormState,
   formData: FormData
 ): Promise<MeetingFormState> {
+  await requireLeaderSession();
+
   const rawValues = extractRawValues(formData);
 
   const validated = MeetingFormSchema.safeParse({
@@ -241,22 +279,10 @@ export async function updateMeetingAction(
   redirect('/meetings');
 }
 
-// 3. DELETE a single sacrament meeting
-/* export async function deleteMeetingAction(id: number) {
-  try {
-    await deleteMeeting(id);
-  } catch (error) {
-    console.error('Database Error deleting meeting:', error);
-    throw new Error('Failed to delete meeting. Please try again later.');
-  }
-
-  revalidatePath('/meetings');
-  revalidatePath('/meetings/current');
-  redirect('/meetings');
-} */
-
 // 3. DELETE a single sacrament meeting and show confirmation page
 export async function deleteMeetingAction(id: number, meetingDate?: string) {
+  await requireLeaderSession();
+  
   try {
     await deleteMeeting(id);
   } catch (error) {

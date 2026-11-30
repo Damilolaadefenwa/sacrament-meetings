@@ -8,8 +8,20 @@ import Footer from '@/components/Footer';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Sacrament Meeting Planner',
-  description: 'Plan and review sacrament meeting agendas',
+  title: {
+    default: 'Lekki Ward | Sacrament Meeting Planner',
+    template: '%s | Lekki Ward Sacrament Planner',
+  },
+  description:
+    'Weekly sacrament meeting schedules, hymns, speakers, and ward announcements for Lekki Ward.',
+  metadataBase: new URL('https://sacrament-meetings-one-gamma.vercel.app/'),
+  openGraph: {
+    title: 'Lekki Ward | Sacrament Meeting Planner',
+    description:
+      'View upcoming and past sacrament meeting agendas, hymns, and speakers.',
+    siteName: 'Lekki Ward Sacrament Meeting Planner',
+    type: 'website',
+  },
 };
 
 //The master layout that wraps around each page component of the application. 

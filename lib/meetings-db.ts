@@ -110,6 +110,24 @@ export async function getMeetingByDate(
   return (rows[0] as unknown as SacramentMeeting) ?? null;
 }
 
+//Wk05: Auth.js: Adding the User type interface and getUserByEmail query
+// 1. Type Interface
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  password_hash: string;
+}
+// 2.  Get email Function.
+export async function getUserByEmail(email: string): Promise<User | null> {
+  const rows = await sql`
+    SELECT id, name, email, password_hash
+    FROM users
+    WHERE email = ${email}
+  `;
+  return (rows[0] as User) ?? null;
+}
+
 // Replacing Week 03 Mutation stubs — with Live SQL mutation.
 // Function to Add
 export async function addMeeting(

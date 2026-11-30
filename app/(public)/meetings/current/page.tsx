@@ -1,5 +1,11 @@
 import { redirect } from 'next/navigation';
 import { getMeetings } from '@/lib/meetings-db';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: "This Sunday's Meeting",
+  description: 'Program, hymns, and speakers for the upcoming Sunday sacrament meeting.',
+};
 
 //Declaring a new Date object to get the current date and time.
 const today = new Date();
